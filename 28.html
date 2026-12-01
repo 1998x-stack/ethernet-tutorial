@@ -361,7 +361,7 @@
         </ul>
 
         <div class="highlight">
-            <p><strong>现实问题</strong>：在一次类似的部署中，我们曾经遇到过一个故障：某接入交换机端口下的服务器启用了NIC Teaming，但配置成了"Load Balancing"模式且两台服务器的网卡直连后又被接入了交换机——结果形成了二层的广播环路。虽然启用了STP，但因为PortFast和BPDU Guard没有在服务器端口开启，导致BPDU被"过滤"了，STP无法正确收敛，全网广播风暴持续了3分钟才被核心交换机用风暴控制切断。从那以后，我养成了所有服务器端口必须开启BPDU Guard的习惯。</p>
+            <p><strong>常见的配置错误（教学示意）</strong>：设想一台接入交换机端口下的服务器启用了NIC Teaming，但配成了"Load Balancing"模式，同时两块网卡又直连后接入了同一台交换机——这就构成了二层环路。若该端口同时开启了PortFast，却没有开启BPDU Guard，收到的BPDU就不会让端口进入阻塞状态，STP也就无法正确收敛，结果是持续的广播风暴，最终只能靠核心交换机的风暴控制切断。可迁移的结论是：服务器接入口开PortFast 时必须同时开 BPDU Guard，让误接入的交换设备被直接 err-disable 而不是拖垮整网。</p>
         </div>
 
         <h2>28.6 安全策略设计</h2>
