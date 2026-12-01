@@ -218,7 +218,9 @@
 
         <p>网络管理员需要建立从DSCP到802.1p的映射关系。通常，一组合理的映射是：</p>
 
-        <table aria-label="DSCP 与 802.1p 优先级映射建议方案">
+        <table>
+            <caption>DSCP 与 802.1p 优先级映射建议方案</caption>
+            <thead>
             <tr>
                 <th scope="col">流量类型</th>
                 <th scope="col">DSCP值</th>
@@ -226,6 +228,8 @@
                 <th scope="col">802.1p PCP</th>
                 <th scope="col">典型应用</th>
             </tr>
+            </thead>
+            <tbody>
             <tr>
                 <td>网络控制</td>
                 <td>48 (0x30)</td>
@@ -282,6 +286,7 @@
                 <td>0</td>
                 <td>P2P下载、软件更新</td>
             </tr>
+            </tbody>
         </table>
 
         <p>这张表给出了一个常用的<a href="https://en.wikipedia.org/wiki/Differentiated_services">DiffServ</a>标记方案。需要注意的是，并不是所有网络都使用相同的映射——不同的组织有不同的QoS策略。但一个基本原则是：<strong>语音和视频流量不能走尽力而为的队列</strong>，否则抖动和延迟会严重影响用户体验。</p>
@@ -294,13 +299,17 @@
 
         <p>在数据中心中，PFC的优先级分配是一个精心设计的决策。下面是典型的PFC优先级到流量类型的映射：</p>
 
-        <table aria-label="PFC 优先级与 802.1p PCP 及典型流量的映射">
+        <table>
+            <caption>PFC 优先级与 802.1p PCP 及典型流量的映射</caption>
+            <thead>
             <tr>
                 <th scope="col">PFC优先级</th>
                 <th scope="col">802.1p PCP</th>
                 <th scope="col">典型流量类型</th>
                 <th scope="col">是否需要无损</th>
             </tr>
+            </thead>
+            <tbody>
             <tr>
                 <td>7</td>
                 <td>7</td>
@@ -349,6 +358,7 @@
                 <td>背景流量 (备份, 批量传输)</td>
                 <td>否</td>
             </tr>
+            </tbody>
         </table>
 
         <p>在这个映射中，仅有两个优先级（3和4）启用了PFC，其余6个优先级使用传统的丢包式拥塞控制。这种"部分无损"的设计是经过慎重考虑的——因为PFC也有代价：它会导致<strong>拥塞扩散（Congestion Spread）</strong>。如果PFC链路上某个优先级出现拥塞，PAUSE帧会一路向上游传播，可能导致整个网络中的该优先级流量都受到影响。因此，只对真正需要无损的流量启用PFC，是一个最佳实践。</p>
