@@ -247,7 +247,7 @@
 
         <p>从对比可以看出，MACsec、IPsec和TLS并不是竞争关系，而是<strong>相互补充</strong>的。在实际部署中，它们可以组合使用：数据中心内部链路使用MACsec保护，跨数据中心的连接使用IPsec VPN，对外暴露的Web服务使用HTTPS（TLS）。这样每一层都有加密保护，形成<strong>纵深防御（Defense in Depth）</strong>。</p>
 
-        <h2>14.6 金融数据中心的内部攻击教训</h2>
+        <h2>14.6 内部攻击与链路加密</h2>
 
         <div class="warning">
             <p><strong>典型威胁模型（教学示意）</strong>：设想一个有物理接触权限的内部人，在核心交换机上配置了一个未授权的<strong>端口镜像（Port Mirroring）</strong>，把服务器A到服务器B的全部流量复制到一个他可控的监控口上。如果A、B之间的数据库同步流量没有任何加密（复制协议未启用TLS），那这段流量就是完全明文的。</p>
