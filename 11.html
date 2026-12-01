@@ -87,7 +87,7 @@
 
         <h2>11.2 802.1Qbb PFC：按优先级暂停</h2>
 
-        <p>为了解决PAUSE帧的"一刀切"问题，IEEE 802.1Qbb工作组在2010年定义了<strong>优先级流控（Priority-based Flow Control, PFC）</strong>。PFC是<strong>无损以太网（Lossless Ethernet）</strong>的核心技术，也是<strong>RoCEv2（RDMA over Converged Ethernet）</strong>能运行在以太网上的前提条件。</p>
+        <p>为了解决PAUSE帧的"一刀切"问题，IEEE 802.1Qbb 标准定义了<strong>优先级流控（Priority-based Flow Control, PFC）</strong>。PFC是<strong>无损以太网（Lossless Ethernet）</strong>的核心技术，也是<strong>RoCEv2（RDMA over Converged Ethernet）</strong>能运行在以太网上的前提条件。</p>
 
         <p>PFC的原理非常巧妙：它将以太网的流量划分为<strong>8个优先级</strong>（对应802.1Q标签中的PCP字段，优先级0~7），并为每个优先级独立维护一个发送队列和接收缓存。当某个优先级的接收缓存接近溢出时，交换机只发送针对<strong>这个特定优先级</strong>的PAUSE帧，其他7个优先级的流量完全不受影响。</p>
 
@@ -139,7 +139,7 @@
         <p>PFC的应用场景非常明确：<strong>RoCEv2</strong>（RDMA Over Converged Ethernet，即融合以太网上的RDMA技术）需要无损传输。RDMA是一种"内核旁路"的数据传输技术，数据直接从应用缓冲区到网卡，不需要经过操作系统内核。如果丢包了，RDMA的恢复机制非常昂贵——它需要重传整个数据包甚至整个连接，性能会急剧下降。因此，RoCEv2的流量（通常映射到优先级3或4）需要PFC来保证"零丢包"。</p>
 
         <div class="warning">
-            <p><strong>真实案例</strong>：某公司部署了一套基于RoCEv2的分布式存储集群，链路层使用25GbE。部署后发现存储性能极不稳定——时延抖动严重，IOPS波动高达50%。排查了整整一周，最终发现交换机上没有启用PFC。当网络出现瞬时拥塞时，RoCEv2的帧被普通数据帧一起"公平"地丢弃，RDMA的重传机制导致性能雪崩。启用PFC并将RoCEv2流量映射到优先级3后，存储性能恢复了稳定，IOPS波动降到了5%以内。这个案例说明：PFC不是锦上添花，而是RoCEv2的刚性需求。</p>
+            <p><strong>设想一个场景（教学示意）</strong>：一台运行RoCEv2的存储节点与计算节点之间走同一条以太网链路，链路上同时还有普通TCP业务。若交换机既没有启用PFC、也没有为RoCEv2流量单独划分队列，那么瞬时拥塞时RoCEv2的帧会和普通数据帧一起被"公平"丢弃。RDMA一旦丢包，其恢复通常要走较重的重传/回退路径，于是表现为时延抖动放大、有效吞吐下降——也就是我们上面说的"性能雪崩"。把RoCEv2流量映射到独立优先级并启用PFC后，该优先级在缓存将满时会收到暂停信号而不是丢包，抖动随之收敛。这个推演说明：PFC 不是锦上添花，而是RoCEv2在共享以太网上取得无损行为的刚性前提（本节数字与指标一律不作实测声明）。</p>
         </div>
 
         <h2>11.3 数据中心TCP Incast问题</h2>
